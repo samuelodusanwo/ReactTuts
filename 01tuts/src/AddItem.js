@@ -19,6 +19,7 @@ const AddItem = ({ newItem, setNewItem, handleSubmit }) => {
                 required
             />
             <button
+                className="btn"
                 type="submit"
                 aria-label="Add Item"
                 onClick={() => inputRef.current.focus()}

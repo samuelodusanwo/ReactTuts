@@ -1,5 +1,4 @@
-import './App.css';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Header from './Header';
 import SearchForm from './SearchForm';
 import AddItem from './AddItem';
@@ -8,23 +7,23 @@ import Footer from './Footer';
 
 function App() {
 
-  const [items, setItems] = useState(JSON.parse(localStorage.getItem('shoppingList')) || [])
-      const [newItem, setNewItem] = useState()
-      const [search, setSearch] = useState('')
-      const setAndSaveItem = (newItems) => {
-          setItems(newItems)
-          localStorage.setItem("shoppingList", JSON.stringify(newItems))
-      }
+      const [items, setItems] = useState(JSON.parse(localStorage.getItem('shoppingList')) || []);
+      const [newItem, setNewItem] = useState('');
+      const [search, setSearch] = useState('');
+
+      useEffect(() => {
+        localStorage.setItem('shoppingList', JSON.stringify(items))
+      }, [items])
       
       const handleChange = (id) => {
           const listItems = items.map(item => item.id === id ? {...item, checked: !item.checked} : item)
-          setAndSaveItem(listItems);
+          setItems(listItems);
           console.log("Clicked")
       }
   
       const handleDelete = (id) => {
           const listItems = items.filter(item => item.id !== id)
-          setAndSaveItem(listItems)
+          setItems(listItems)
           console.log(`Deleting item ${id}!!!`)
       };
 
@@ -32,18 +31,17 @@ function App() {
           const id = items.length ? items[items.length - 1].id + 1 : 1;
           const myNewItem = {id, checked: false, item}
           const listItems = [...items, myNewItem]
-          setAndSaveItem(listItems)
+          setItems(listItems)
       }
 
       const handleSubmit = (e) => {
         e.preventDefault()
 
         if (!newItem) return;
+
         addItem(newItem)
         setNewItem('')
       }
-
-      console.log([items])
 
     return (
       <div className="App">
