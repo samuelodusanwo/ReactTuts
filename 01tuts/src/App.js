@@ -7,13 +7,34 @@ import Footer from './Footer';
 
 function App() {
 
-      const [items, setItems] = useState(JSON.parse(localStorage.getItem('shoppingList')) || []);
+      const API_URL= 'http://localhost:3500/items'
+
+      const [items, setItems] = useState([]);
       const [newItem, setNewItem] = useState('');
       const [search, setSearch] = useState('');
+      const [fetchError, setFetchError] = useState(null);
+      const [isLoading, setIsLoading] = useState(true);
 
       useEffect(() => {
-        localStorage.setItem('shoppingList', JSON.stringify(items))
-      }, [items])
+        const fetchItems = async () => {
+          try {
+            const res = await fetch(API_URL)
+            if (!res.ok) throw new Error("Did not receive expected data")
+
+            const data = await res.json()
+
+            console.log("Active data available.....", data)
+            setItems(data) 
+            setFetchError(null)
+          } catch (err) {
+            setFetchError(err.message)
+          } finally {
+            setIsLoading(false)
+          }
+        }
+        
+        (async () => await fetchItems())();
+      }, [])
       
       const handleChange = (id) => {
           const listItems = items.map(item => item.id === id ? {...item, checked: !item.checked} : item)
@@ -55,11 +76,15 @@ function App() {
           search={search}
           setSearch={setSearch}
         />
-        <Content 
-          items={items.filter(item => (item.item?.toLowerCase()).includes(search.toLowerCase()))}
-          handleChange={handleChange}
-          handleDelete={handleDelete}
-        />
+        <main>
+          {isLoading && <p>Loading Items...</p>}
+          {fetchError && <p style={{color: 'red', fontSize: '20px'}}>{`Error Message: ${fetchError}`}</p>}
+          {!fetchError && !isLoading && <Content 
+            items={items.filter(item => (item.item?.toLowerCase()).includes(search.toLowerCase()))}
+            handleChange={handleChange}
+            handleDelete={handleDelete}
+          />}
+        </main>
         <Footer
           length={items.length}
         />

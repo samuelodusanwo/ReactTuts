@@ -4,7 +4,7 @@ import ListItem from './ListItem';
 const Content = ({ items, handleChange, handleDelete }) => {
     
     return (
-        <main>
+        <>
             {items.length ? (
                 <ListItem 
                     items={items} 
@@ -14,7 +14,7 @@ const Content = ({ items, handleChange, handleDelete }) => {
             ) : (
                 <p style={{ margin: "5rem" }}> Your Item is empty!!! </p>
             )}
-        </main> 
+        </> 
     )
 }
 
